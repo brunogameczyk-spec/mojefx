@@ -110,12 +110,16 @@ public class FxScreen extends Screen {
         box(px + 4, py + 4, 94, 224, 0xFF0D0D18);
         center("✦ MOJE FX ✦", px + 4, py + 10, 94);
 
-        int first = Math.max(0, Fx.current - 7);
-        for (int i = first; i < Math.min(n, first + 8); i++) {
+        int first = Math.max(0, Fx.current - 6);
+        for (int i = first; i < Math.min(n, first + 7); i++) {
             int index = i;
             button(px + 8, py + 24 + (i - first) * 22, 86, 19, Fx.list.get(i).name, i == Fx.current ? ACCENT : BOX,
                     () -> { Fx.current = index; clearAndInit(); });
         }
+        button(px + 8, py + 182, 86, 19, "☁ Niebo i potki", 0xFF2563A8, () -> {
+            Fx.save();
+            client.setScreen(new ExtraScreen());
+        });
         button(px + 8, py + 205, 86, 19, "+ Nowy", 0xFF1F7A4D, () -> {
             Fx.list.add(new Fx());
             Fx.current = Fx.list.size() - 1;

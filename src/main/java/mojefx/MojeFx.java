@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.ActionResult;
@@ -16,6 +17,7 @@ public class MojeFx implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Fx.load();
+        Extras.load();
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mojefx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "category.mojefx"));
         KeyBinding play = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.mojefx.play", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.mojefx"));
 
@@ -33,7 +35,15 @@ public class MojeFx implements ClientModInitializer {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient) {
-                for (Fx fx : Fx.list) if (fx.trigger == 1) fx.play(entity.getX(), entity.getY(), entity.getZ());
+                boolean any = false;
+                for (Fx fx : Fx.list) {
+                    if (fx.trigger == 1) {
+                        fx.play(entity.getX(), entity.getY(), entity.getZ());
+                        any = true;
+                    }
+                }
+                // gdy żaden efekt nie jest ustawiony na atak, leci wybrany
+                if (!any) Fx.list.get(Fx.current).play(entity.getX(), entity.getY(), entity.getZ());
             }
             return ActionResult.PASS;
         });
@@ -43,6 +53,8 @@ public class MojeFx implements ClientModInitializer {
                 int alpha = Fx.flashTicks * 8;
                 ctx.fill(0, 0, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), (alpha << 24) | Fx.flashColor);
             }
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (!(mc.currentScreen instanceof ExtraScreen)) Extras.drawHud(ctx, false);
         });
     }
 }

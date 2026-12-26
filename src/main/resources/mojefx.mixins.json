@@ -1,0 +1,1 @@
+{ "required": true, "package": "mojefx.mixin", "compatibilityLevel": "JAVA_21", "client": ["SkyMixin", "FogMixin"], "injectors": { "defaultRequire": 0 } }

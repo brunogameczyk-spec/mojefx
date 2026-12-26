@@ -3,8 +3,9 @@
   "id": "mojefx",
   "version": "1.0.0",
   "name": "Moje FX",
-  "description": "Własne efekty wizualne i dźwiękowe",
+  "description": "Własne efekty, niebo i HUD potek",
   "environment": "client",
   "entrypoints": { "client": ["mojefx.MojeFx"] },
+  "mixins": ["mojefx.mixins.json"],
   "depends": { "fabricloader": ">=0.16.0", "minecraft": "1.21.4", "fabric-api": "*", "java": ">=21" }
 }
