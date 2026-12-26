@@ -1,0 +1,44 @@
+package mojefx;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
+
+public class SkyEffects {
+    private static final Random R = Random.create();
+    private static final Vec3d[] pos = new Vec3d[8], speed = new Vec3d[8];
+    private static final int[] life = new int[8];
+
+    private static double spread(double size) { return (R.nextDouble() - 0.5) * size; }
+
+    public static void tick(MinecraftClient mc) {
+        int effect = Extras.cfg.effect;
+        if (effect == 0 || mc.world == null || mc.isPaused()) return;
+        Vec3d p = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
+
+        if (effect >= 3) {
+            for (int i = 0; i < 4; i++) {
+                mc.world.addParticle(effect == 3 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CHERRY_LEAVES,
+                        p.x + spread(24), p.y + 4 + R.nextDouble() * 8, p.z + spread(24), 0, -0.05, 0);
+            }
+            return;
+        }
+
+        int max = effect == 1 ? 2 : 8;
+        for (int i = 0; i < max; i++) {
+            if (life[i] <= 0) {
+                if (R.nextInt(effect == 1 ? 40 : 8) != 0) continue;
+                pos[i] = p.add(spread(50), 22 + R.nextDouble() * 10, spread(50));
+                speed[i] = new Vec3d((R.nextBoolean() ? 1 : -1) * (0.8 + R.nextDouble() * 0.5), -0.35, spread(1));
+                life[i] = 25;
+            }
+            for (int j = 0; j < 6; j++) {
+                Vec3d at = pos[i].add(speed[i].multiply(j / 6.0));
+                mc.world.addImportantParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, 0, 0);
+            }
+            pos[i] = pos[i].add(speed[i]);
+            life[i]--;
+        }
+    }
+}

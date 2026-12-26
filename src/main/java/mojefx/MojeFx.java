@@ -24,6 +24,7 @@ public class MojeFx implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (Fx.flashTicks > 0) Fx.flashTicks--;
             if (mc.player == null) return;
+            SkyEffects.tick(mc);
             while (menu.wasPressed()) mc.setScreen(new FxScreen());
             while (play.wasPressed()) Fx.list.get(Fx.current).play(mc.player.getX(), mc.player.getY(), mc.player.getZ());
             boolean onGround = mc.player.isOnGround();

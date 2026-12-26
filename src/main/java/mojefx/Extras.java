@@ -13,7 +13,11 @@ public class Extras {
     public static final String[] SKIES = {"Zwykłe", "Fioletowe", "Realistyczne", "Różowy zachód", "Galaktyka", "Krwiste"};
     private static final int[][] COLORS = {null, {0x6A2CC9, 0xC08CFF}, null, {0xD9679F, 0xFFC29A}, {0x0B0626, 0x35206B}, {0x5A0A12, 0xC0392B}};
 
-    public int sky;
+    public static final String[] FRAMES = {"Niebieska", "Fioletowa", "Czerwona", "Zielona", "Złota", "Różowa", "Tęczowa", "Brak"};
+    private static final int[] FRAME_COLORS = {0x3B9EFF, 0xA855F7, 0xFF4455, 0x33DD77, 0xFFC933, 0xFF6EC7};
+    public static final String[] EFFECTS = {"Nic", "Spadające gwiazdy", "Deszcz meteorów", "Śnieg", "Płatki wiśni"};
+
+    public int sky, frame, effect = 1;
     public boolean hud = true;
     public float x = 0.02f, y = 0.3f, scale = 1f;
 
@@ -83,6 +87,17 @@ public class Extras {
             ctx.getMatrices().push();
             ctx.getMatrices().translate(px, py, 0);
             ctx.getMatrices().scale(cfg.scale, cfg.scale, 1);
+            if (cfg.frame < 7 && !lines.isEmpty()) {
+                int c = 0xFF000000 | (cfg.frame == 6
+                        ? java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f, 0.7f, 1f)
+                        : FRAME_COLORS[cfg.frame]);
+                int bottom = h + 2;
+                ctx.fill(-4, -4, w + 4, bottom + 2, 0x90101020);
+                ctx.fill(-3, -5, w + 3, -3, c);
+                ctx.fill(-3, bottom + 1, w + 3, bottom + 3, c);
+                ctx.fill(-5, -3, -3, bottom + 1, c);
+                ctx.fill(w + 3, -3, w + 5, bottom + 1, c);
+            }
             for (int i = 0; i < lines.size(); i++) {
                 ctx.fill(0, i * 14, w, i * 14 + 13, 0xB0101020);
                 ctx.fill(3, i * 14 + 3, 10, i * 14 + 10, 0xFF000000 | colors.get(i));

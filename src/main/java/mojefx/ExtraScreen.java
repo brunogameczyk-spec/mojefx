@@ -27,7 +27,17 @@ public class ExtraScreen extends Screen {
         }
         button(l, y + 76, "Potki na ekranie: " + (c.hud ? "TAK" : "NIE"), () -> c.hud = !c.hud);
         button(r, y + 76, "Rozmiar: " + c.scale, () -> c.scale = c.scale >= 2f ? 0.75f : c.scale + 0.25f);
-        button(width / 2 - 65, y + 100, "Wróć", () -> client.setScreen(new FxScreen()));
+        button(l, y + 98, "Ramka: " + Extras.FRAMES[c.frame], () -> c.frame = (c.frame + 1) % Extras.FRAMES.length);
+        button(r, y + 98, "✦ " + Extras.EFFECTS[c.effect], () -> c.effect = (c.effect + 1) % Extras.EFFECTS.length);
+        button(width / 2 - 65, y + 122, "Wróć", () -> client.setScreen(new FxScreen()));
+    }
+
+    @Override
+    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        super.renderBackground(ctx, mouseX, mouseY, delta);
+        int x = width / 2 - 142, y = height / 2 - 62;
+        ctx.fill(x - 2, y - 2, x + 286, y + 172, 0xFF3B9EFF);
+        ctx.fill(x, y, x + 284, y + 170, 0xF0141422);
     }
 
     @Override
