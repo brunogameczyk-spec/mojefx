@@ -26,10 +26,18 @@ public class SkyEffects {
             return;
         }
 
-        int max = effect == 1 ? 2 : 8;
+        for (int i = 0; i < 6; i++) { // migoczące gwiazdy: niebieski mieszany z fioletem
+            Vec3d at = p.add(spread(90), 20 + R.nextDouble() * 18, spread(90));
+            float mix = R.nextFloat();
+            Combat.particle(ParticleTypes.END_ROD, at, Vec3d.ZERO,
+                    (int) (0x30 + 0x80 * mix) << 16 | (int) (0x90 - 0x40 * mix) << 8 | 0xFF,
+                    2f + R.nextFloat() * 3f, 50 + R.nextInt(40));
+        }
+
+        int max = effect == 1 ? 4 : 8;
         for (int i = 0; i < max; i++) {
             if (life[i] <= 0) {
-                if (R.nextInt(effect == 1 ? 15 : 5) != 0) continue;
+                if (R.nextInt(effect == 1 ? 4 : 2) != 0) continue;
                 pos[i] = p.add(spread(40), 12 + R.nextDouble() * 10, spread(40));
                 speed[i] = new Vec3d((R.nextBoolean() ? 1 : -1) * (0.8 + R.nextDouble() * 0.5), -0.35, spread(1));
                 life[i] = 25;

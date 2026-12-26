@@ -25,6 +25,7 @@ public class MojeFx implements ClientModInitializer {
             if (Fx.flashTicks > 0) Fx.flashTicks--;
             if (mc.player == null) return;
             SkyEffects.tick(mc);
+            Combat.tick(mc);
             while (menu.wasPressed()) mc.setScreen(new FxScreen());
             while (play.wasPressed()) Fx.list.get(Fx.current).play(mc.player.getX(), mc.player.getY(), mc.player.getZ());
             boolean onGround = mc.player.isOnGround();
@@ -36,15 +37,8 @@ public class MojeFx implements ClientModInitializer {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (world.isClient) {
-                boolean any = false;
-                for (Fx fx : Fx.list) {
-                    if (fx.trigger == 1) {
-                        fx.play(entity.getX(), entity.getY(), entity.getZ());
-                        any = true;
-                    }
-                }
-                // gdy żaden efekt nie jest ustawiony na atak, leci wybrany
-                if (!any) Fx.list.get(Fx.current).play(entity.getX(), entity.getY(), entity.getZ());
+                Combat.hit(player, entity);
+                for (Fx fx : Fx.list) if (fx.trigger == 1) fx.play(entity.getX(), entity.getY(), entity.getZ());
             }
             return ActionResult.PASS;
         });

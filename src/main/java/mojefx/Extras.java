@@ -19,6 +19,8 @@ public class Extras {
 
     public static final String[] STARS = {"jak ramka", "niebieskie", "fioletowe", "czerwone", "zielone", "złote", "różowe", "tęczowe", "białe"};
     public int sky, frame, effect = 1, stars;
+    public int[] hitSound = {1, 2, 3, 4, 2};
+    public int hitStyle, killStyle;
 
     private static int rainbow(float offset) {
         return java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f + offset, 0.7f, 1f) & 0xFFFFFF;

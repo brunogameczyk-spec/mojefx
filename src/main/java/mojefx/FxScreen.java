@@ -116,9 +116,13 @@ public class FxScreen extends Screen {
             button(px + 8, py + 24 + (i - first) * 22, 86, 19, Fx.list.get(i).name, i == Fx.current ? ACCENT : BOX,
                     () -> { Fx.current = index; clearAndInit(); });
         }
-        button(px + 8, py + 182, 86, 19, "☁ Niebo i potki", 0xFF2563A8, () -> {
+        button(px + 8, py + 182, 42, 19, "Niebo", 0xFF2563A8, () -> {
             Fx.save();
             client.setScreen(new ExtraScreen());
+        });
+        button(px + 52, py + 182, 42, 19, "Walka", 0xFFB0306A, () -> {
+            Fx.save();
+            client.setScreen(new CombatScreen());
         });
         button(px + 8, py + 205, 86, 19, "+ Nowy", 0xFF1F7A4D, () -> {
             Fx.list.add(new Fx());
