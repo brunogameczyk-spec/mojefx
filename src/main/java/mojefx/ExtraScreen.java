@@ -29,7 +29,8 @@ public class ExtraScreen extends Screen {
         button(r, y + 76, "Rozmiar: " + c.scale, () -> c.scale = c.scale >= 2f ? 0.75f : c.scale + 0.25f);
         button(l, y + 98, "Ramka: " + Extras.FRAMES[c.frame], () -> c.frame = (c.frame + 1) % Extras.FRAMES.length);
         button(r, y + 98, "✦ " + Extras.EFFECTS[c.effect], () -> c.effect = (c.effect + 1) % Extras.EFFECTS.length);
-        button(width / 2 - 65, y + 122, "Wróć", () -> client.setScreen(new FxScreen()));
+        button(l, y + 122, "Gwiazdy: " + Extras.STARS[c.stars], () -> c.stars = (c.stars + 1) % Extras.STARS.length);
+        button(r, y + 122, "Wróć", () -> client.setScreen(new FxScreen()));
     }
 
     @Override

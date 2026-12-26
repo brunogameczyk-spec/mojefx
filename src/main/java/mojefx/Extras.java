@@ -13,11 +13,22 @@ public class Extras {
     public static final String[] SKIES = {"Zwykłe", "Fioletowe", "Realistyczne", "Różowy zachód", "Galaktyka", "Krwiste"};
     private static final int[][] COLORS = {null, {0x6A2CC9, 0xC08CFF}, null, {0xD9679F, 0xFFC29A}, {0x0B0626, 0x35206B}, {0x5A0A12, 0xC0392B}};
 
-    public static final String[] FRAMES = {"Niebieska", "Fioletowa", "Czerwona", "Zielona", "Złota", "Różowa", "Tęczowa", "Brak"};
-    private static final int[] FRAME_COLORS = {0x3B9EFF, 0xA855F7, 0xFF4455, 0x33DD77, 0xFFC933, 0xFF6EC7};
+    public static final String[] FRAMES = {"Cyber błękit", "Fioletowa", "Czerwona", "Zielona", "Złota", "Różowa", "Tęczowa", "Brak"};
+    private static final int[] FRAME_COLORS = {0x00D8FF, 0xA855F7, 0xFF4455, 0x33DD77, 0xFFC933, 0xFF6EC7};
     public static final String[] EFFECTS = {"Nic", "Spadające gwiazdy", "Deszcz meteorów", "Śnieg", "Płatki wiśni"};
 
-    public int sky, frame, effect = 1;
+    public static final String[] STARS = {"jak ramka", "niebieskie", "fioletowe", "czerwone", "zielone", "złote", "różowe", "tęczowe", "białe"};
+    public int sky, frame, effect = 1, stars;
+
+    private static int rainbow(float offset) {
+        return java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f + offset, 0.7f, 1f) & 0xFFFFFF;
+    }
+
+    public static int starColor(int index) {
+        int i = cfg.stars == 0 ? cfg.frame : cfg.stars - 1;
+        if (i == 6) return rainbow(index / 8f);
+        return i < 6 ? FRAME_COLORS[i] : 0xFFFFFF;
+    }
     public boolean hud = true;
     public float x = 0.02f, y = 0.3f, scale = 1f;
 
@@ -81,22 +92,31 @@ public class Extras {
         }
         int px = (int) (cfg.x * ctx.getScaledWindowWidth()), py = (int) (cfg.y * ctx.getScaledWindowHeight());
         int w = 0;
-        for (String line : lines) w = Math.max(w, mc.textRenderer.getWidth(line) + 18);
+        for (String line : lines) w = Math.max(w, Math.max(70, mc.textRenderer.getWidth(line) + 18));
         int h = lines.size() * 14;
         if (cfg.hud || sample) {
             ctx.getMatrices().push();
             ctx.getMatrices().translate(px, py, 0);
             ctx.getMatrices().scale(cfg.scale, cfg.scale, 1);
             if (cfg.frame < 7 && !lines.isEmpty()) {
-                int c = 0xFF000000 | (cfg.frame == 6
-                        ? java.awt.Color.HSBtoRGB(System.currentTimeMillis() % 3000 / 3000f, 0.7f, 1f)
-                        : FRAME_COLORS[cfg.frame]);
-                int bottom = h + 2;
-                ctx.fill(-4, -4, w + 4, bottom + 2, 0x90101020);
-                ctx.fill(-3, -5, w + 3, -3, c);
-                ctx.fill(-3, bottom + 1, w + 3, bottom + 3, c);
-                ctx.fill(-5, -3, -3, bottom + 1, c);
-                ctx.fill(w + 3, -3, w + 5, bottom + 1, c);
+                int rgb = cfg.frame == 6 ? rainbow(0) : FRAME_COLORS[cfg.frame];
+                int c = 0xFF000000 | rgb;
+                int l = -6, t = -16, rt = w + 6, bt = h + 4;
+                for (int g = 3; g > 0; g--) { // poświata
+                    ctx.fill(l - g, t - g, rt + g, bt + g, 0x18000000 | rgb);
+                }
+                ctx.fill(l, t, rt, bt, 0xE0060B18);
+                ctx.fill(l, t, rt, -3, 0x40000000 | rgb);
+                ctx.drawBorder(l, t, rt - l, bt - t, 0x70000000 | rgb);
+                for (int k = 0; k < 4; k++) { // grube narożniki
+                    int cx = k % 2 == 0 ? l - 1 : rt + 1, cy = k < 2 ? t - 1 : bt + 1;
+                    int sx = k % 2 == 0 ? 1 : -1, sy = k < 2 ? 1 : -1;
+                    ctx.fill(Math.min(cx, cx + 9 * sx), Math.min(cy, cy + 2 * sy), Math.max(cx, cx + 9 * sx), Math.max(cy, cy + 2 * sy), c);
+                    ctx.fill(Math.min(cx, cx + 2 * sx), Math.min(cy, cy + 9 * sy), Math.max(cx, cx + 2 * sx), Math.max(cy, cy + 9 * sy), c);
+                }
+                int run = l + (int) (System.currentTimeMillis() / 20 % Math.max(1, rt - l - 14));
+                ctx.fill(run, -3, run + 14, -2, c); // biegnące światło
+                ctx.drawText(mc.textRenderer, "// EFEKTY", 0, -12, c, false);
             }
             for (int i = 0; i < lines.size(); i++) {
                 ctx.fill(0, i * 14, w, i * 14 + 13, 0xB0101020);

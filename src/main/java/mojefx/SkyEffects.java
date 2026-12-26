@@ -1,6 +1,7 @@
 package mojefx;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -19,7 +20,7 @@ public class SkyEffects {
 
         if (effect >= 3) {
             for (int i = 0; i < 4; i++) {
-                mc.world.addParticle(effect == 3 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CHERRY_LEAVES,
+                mc.particleManager.addParticle(effect == 3 ? ParticleTypes.SNOWFLAKE : ParticleTypes.CHERRY_LEAVES,
                         p.x + spread(24), p.y + 4 + R.nextDouble() * 8, p.z + spread(24), 0, -0.05, 0);
             }
             return;
@@ -28,14 +29,20 @@ public class SkyEffects {
         int max = effect == 1 ? 2 : 8;
         for (int i = 0; i < max; i++) {
             if (life[i] <= 0) {
-                if (R.nextInt(effect == 1 ? 40 : 8) != 0) continue;
-                pos[i] = p.add(spread(50), 22 + R.nextDouble() * 10, spread(50));
+                if (R.nextInt(effect == 1 ? 15 : 5) != 0) continue;
+                pos[i] = p.add(spread(40), 12 + R.nextDouble() * 10, spread(40));
                 speed[i] = new Vec3d((R.nextBoolean() ? 1 : -1) * (0.8 + R.nextDouble() * 0.5), -0.35, spread(1));
                 life[i] = 25;
             }
             for (int j = 0; j < 6; j++) {
                 Vec3d at = pos[i].add(speed[i].multiply(j / 6.0));
-                mc.world.addImportantParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, 0, 0);
+                Particle star = mc.particleManager.addParticle(ParticleTypes.END_ROD, at.x, at.y, at.z, 0, 0, 0);
+                if (star != null) {
+                    int c = Extras.starColor(i);
+                    star.setColor((c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f);
+                    star.scale(4f);
+                    star.setMaxAge(16);
+                }
             }
             pos[i] = pos[i].add(speed[i]);
             life[i]--;

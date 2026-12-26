@@ -79,7 +79,7 @@ public class Fx {
                 case 3 -> { vx = r.nextGaussian() * 0.15; vy = r.nextGaussian() * 0.15; vz = r.nextGaussian() * 0.15; }
                 default -> { vx = r.nextGaussian() * 0.05; vy = 0.2 + r.nextDouble() * 0.3; vz = r.nextGaussian() * 0.05; dy = 0.2; }
             }
-            mc.world.addParticle(effect(), x + dx, y + dy, z + dz, vx, vy, vz);
+            mc.particleManager.addParticle(effect(), x + dx, y + (shape == 0 ? 1 : dy), z + dz, vx, vy, vz);
         }
         Identifier id = Identifier.tryParse(sound);
         if (id != null) mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvent.of(id), pitch, 1f));
