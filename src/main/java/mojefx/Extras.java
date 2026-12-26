@@ -11,7 +11,7 @@ import java.util.List;
 
 public class Extras {
     public static final String[] SKIES = {"Zwykłe", "Fioletowe", "Realistyczne", "Różowy zachód", "Galaktyka", "Krwiste"};
-    private static final int[][] COLORS = {null, {0x6A2CC9, 0xC08CFF}, null, {0xD9679F, 0xFFC29A}, {0x0B0626, 0x35206B}, {0x5A0A12, 0xC0392B}};
+    private static final int[][] COLORS = {null, {0x6A2CC9, 0xC08CFF}, null, {0xD9679F, 0xFFC29A}, {0x02010A, 0x1A1038}, {0x5A0A12, 0xC0392B}};
 
     public static final String[] FRAMES = {"Cyber błękit", "Fioletowa", "Czerwona", "Zielona", "Złota", "Różowa", "Tęczowa", "Brak"};
     private static final int[] FRAME_COLORS = {0x00D8FF, 0xA855F7, 0xFF4455, 0x33DD77, 0xFFC933, 0xFF6EC7};
@@ -88,6 +88,13 @@ public class Extras {
                 colors.add(s.getEffectType().value().getColor());
             }
         }
+        float health = -1;
+        if (Combat.shownTicks > 0 && Combat.shown != null) {
+            float hp = Combat.shown.getHealth();
+            health = Math.min(1, hp / Combat.shown.getMaxHealth());
+            lines.add(0, Combat.shown.getName().getString() + "  ❤ " + String.format("%.1f", hp / 2));
+            colors.add(0, 0xFF3355);
+        }
         if (sample && lines.isEmpty()) {
             lines.addAll(List.of("Szybkość 2  1:30", "Siła 1  0:45"));
             colors.addAll(List.of(0x33CCFF, 0xFF5533));
@@ -108,7 +115,7 @@ public class Extras {
                     ctx.fill(l - g, t - g, rt + g, bt + g, 0x18000000 | rgb);
                 }
                 ctx.fill(l, t, rt, bt, 0xE0060B18);
-                ctx.fill(l, t, rt, -3, 0x40000000 | rgb);
+                ctx.fillGradient(l, t, rt, -2, 0x80000000 | rgb, rgb);
                 ctx.drawBorder(l, t, rt - l, bt - t, 0x70000000 | rgb);
                 for (int k = 0; k < 4; k++) { // grube narożniki
                     int cx = k % 2 == 0 ? l - 1 : rt + 1, cy = k < 2 ? t - 1 : bt + 1;
@@ -118,10 +125,11 @@ public class Extras {
                 }
                 int run = l + (int) (System.currentTimeMillis() / 20 % Math.max(1, rt - l - 14));
                 ctx.fill(run, -3, run + 14, -2, c); // biegnące światło
-                ctx.drawText(mc.textRenderer, "// EFEKTY", 0, -12, c, false);
+                ctx.drawText(mc.textRenderer, "◆ MOJE FX", 0, -12, c, false);
             }
             for (int i = 0; i < lines.size(); i++) {
-                ctx.fill(0, i * 14, w, i * 14 + 13, 0xB0101020);
+                ctx.fillGradient(0, i * 14, w, i * 14 + 13, 0xC01B2A48, 0xC00B1020);
+                if (i == 0 && health >= 0) ctx.fill(0, i * 14 + 11, (int) (w * health), i * 14 + 13, 0xFFFF3355);
                 ctx.fill(3, i * 14 + 3, 10, i * 14 + 10, 0xFF000000 | colors.get(i));
                 ctx.drawText(mc.textRenderer, lines.get(i), 14, i * 14 + 3, 0xFFFFFFFF, true);
             }
